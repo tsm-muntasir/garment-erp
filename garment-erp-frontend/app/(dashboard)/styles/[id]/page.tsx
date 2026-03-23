@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -249,7 +250,7 @@ export default function StyleDetailPage() {
   const styleQuery = useQuery<StyleDetail>({
     queryKey: ['style', id],
     queryFn:  async () => {
-      const res  = await fetch(`/api/styles/${id}`, { credentials: 'include' });
+      const res  = await apiFetch(`/api/styles/${id}`);
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message || 'Failed to load style');
       return json.data;
@@ -260,7 +261,7 @@ export default function StyleDetailPage() {
   const ordersQuery = useQuery<OrderRow[]>({
     queryKey: ['style-orders', id],
     queryFn:  async () => {
-      const res  = await fetch(`/api/orders?styleId=${id}`, { credentials: 'include' });
+      const res  = await apiFetch(`/api/orders?styleId=${id}`);
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message || 'Failed to load orders');
       return json.data;
@@ -305,10 +306,8 @@ export default function StyleDetailPage() {
         description: detailState.description,
         status:      detailState.status,
       };
-      const res  = await fetch(`/api/styles/${id}`, {
+      const res  = await apiFetch(`/api/styles/${id}`, {
         method:      'PUT',
-        credentials: 'include',
-        headers:     { 'Content-Type': 'application/json' },
         body:        JSON.stringify(payload),
       });
       const json = await res.json();
@@ -328,10 +327,8 @@ export default function StyleDetailPage() {
   const updateBomLineMutation = useMutation({
     mutationFn: async (line: BomLine) => {
       setUpdatingLineId(line.id);
-      const res  = await fetch(`/api/styles/${id}/bom/${line.id}`, {
+      const res  = await apiFetch(`/api/styles/${id}/bom/${line.id}`, {
         method:      'PUT',
-        credentials: 'include',
-        headers:     { 'Content-Type': 'application/json' },
         body:        JSON.stringify({
           itemType:         line.itemType,
           itemCode:         line.itemCode,
@@ -360,10 +357,8 @@ export default function StyleDetailPage() {
       if (!newBomLine.itemCode?.trim() || !newBomLine.itemDescription?.trim()) {
         throw new Error('Item code and description are required.');
       }
-      const res  = await fetch(`/api/styles/${id}/bom`, {
+      const res  = await apiFetch(`/api/styles/${id}/bom`, {
         method:      'POST',
-        credentials: 'include',
-        headers:     { 'Content-Type': 'application/json' },
         body:        JSON.stringify({
           itemType:         newBomLine.itemType,
           itemCode:         newBomLine.itemCode.trim(),
@@ -394,8 +389,8 @@ export default function StyleDetailPage() {
   const deleteBomLineMutation = useMutation({
     mutationFn: async (lineId: string) => {
       setDeletingLineId(lineId);
-      const res  = await fetch(`/api/styles/${id}/bom/${lineId}`, {
-        method: 'DELETE', credentials: 'include',
+      const res  = await apiFetch(`/api/styles/${id}/bom/${lineId}`, {
+        method: 'DELETE',
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.message || 'Failed to delete BOM line');
